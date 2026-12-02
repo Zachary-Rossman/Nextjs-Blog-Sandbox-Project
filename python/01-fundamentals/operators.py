@@ -45,13 +45,13 @@ print("Remaining Posts:", remaining_posts)
 print()
 
 # User Activity
-published_posts = published_posts + 1
-total_likes = total_likes + 15
-total_comments = total_comments + 6
-followers = followers + 4
-following = following - 2
-completed_projects = completed_projects + 1
-hours_programming = hours_programming + 6.5
+published_posts += 1
+total_likes += 15
+total_comments += 6
+followers += 4
+following -= 2
+completed_projects += 1
+hours_programming += 6.5
 
 print("=== Updated Account ===")
 print()
