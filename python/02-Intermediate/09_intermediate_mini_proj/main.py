@@ -1,8 +1,11 @@
 from posts import (
     create_post, 
+    delete_post,
     generate_post_id,
     get_all_posts,
     get_post_by_id,
+    toggle_published,
+    update_post,
 )
 from schemas import Post
 
@@ -29,6 +32,9 @@ if __name__ == "__main__":
         print()
 
         if user_selection == "1":
+            print("=== Create Post ===")
+            print()
+
             title = input("Input a title: ").strip()
             body = input("Input a body: ").strip()
             author = input("Input your username: ").strip().lower()
@@ -59,6 +65,9 @@ if __name__ == "__main__":
                 print()
 
         elif user_selection == "2":
+            print("=== All Posts ===")
+            print()
+
             all_posts = get_all_posts(posts)
 
             if not all_posts:
@@ -81,6 +90,8 @@ if __name__ == "__main__":
         
         elif user_selection == "3":
             try:
+                print("=== See Individual Post ===")
+                print()
                 post_id = int(input("Input Post ID you would like to retrieve: "))
                 print()
             except ValueError:
@@ -89,6 +100,11 @@ if __name__ == "__main__":
                 continue
             else:
                 post = get_post_by_id(posts, post_id)
+
+                if post is None:
+                    print("Post does not exist.")
+                    print()
+                    continue
 
                 print("=== Post Details ===")
                 print()
@@ -103,13 +119,139 @@ if __name__ == "__main__":
                 print()
         
         elif user_selection == "4":
-            print()
+            try:
+                print("=== Edit Post ===")
+                print()
+
+                post_id = int(input("Input Post ID you would like to edit: "))
+                print()
+            except ValueError:
+                print("Please enter a valid numerical post ID")
+                print()
+                continue
+            else:
+                initial_post = get_post_by_id(posts, post_id)
+
+                if initial_post is None:
+                    print("Post does not exist.")
+                    print()
+                    continue
+                
+                initial_title = initial_post["title"]
+                initial_body = initial_post["body"]
+
+                confirm_title = input("Confirm if you would like to edit this post's title (y/n): ").strip().lower()
+                confirm_body = input("Confirm if you would like to edit this post's body (y/n): ").strip().lower()
+                print()
+
+                if confirm_title == "n":
+                    new_title = initial_title
+                elif confirm_title == "y":
+                    new_title = input("Input new title to this post: ")
+                    print()
+                elif confirm_title == "":
+                    print("Title is required.")
+                    print()
+                    continue
+                else:
+                    print("Please input valid title")
+                    print()
+                    continue
+
+                if confirm_body == "n":
+                    new_body = initial_body
+                elif confirm_body == "y":
+                    new_body = input("Input new body to this post: ").strip()
+                    print()
+                elif confirm_body == "":
+                    print("Body is required.")
+                    print()
+                    continue
+                else:
+                    print("Please input a value post body.")
+                    print()
+                    continue
+
+                updated_post = update_post(posts, post_id, new_title, new_body)
+
+                if updated_post is None:
+                    print("Post update failed. Please check your inputs.")
+                    print()
+                    continue
+
+                print("=== Updated Post ===")
+                print()
+
+                print(f"ID: {updated_post["id"]}")
+                print(f"Title: {updated_post["title"]}")
+                print(f"Body: {updated_post["body"]}")
+                print(f"Author: {updated_post["author"]}")
+                print(f"Likes: {updated_post["stats"]["likes"]}")
+                print(f"Comments: {updated_post["stats"]["comments"]}")
+                print(f"Published: {updated_post["published"]}")
+                print()
         
         elif user_selection == "5":
-            print()
+            try:
+                print("=== Delete Post ===")
+                print()
+
+                post_id = int(input("Input Post ID you would like to delete: "))
+                print()
+                confirmation = input("Confirm to delete post (y/n): ").strip().lower()
+                print()
+            except ValueError:
+                print("Please enter a valid numerical post ID")
+                print()
+                continue
+            else:
+                if confirmation == "n":
+                    print("Post not deleted.")
+                    print()
+                    continue
+                elif confirmation == "y":
+                    deleted = delete_post(posts, post_id)
+
+                    if deleted:
+                        print("Post deleted successfully")
+                        print()
+                    else:
+                        print("Post does not exist.")
+                        print()
+                else:
+                    print("Please enter valid input into confirmation.")
+                    print()
+                    continue
         
         elif user_selection == "6":
-            print()
+            try:
+                print("=== Publish Or Unpublish Post ===")
+                print()
+
+                post_id = int(input("Input Post ID you would like to publish or unpublish: "))
+            except ValueError:
+                print("Please enter a valid numerical post ID")
+                print()
+                continue
+            else:
+                published_post = toggle_published(posts, post_id)
+
+                if published_post is None:
+                    print("Post does not exist.")
+                    print()
+                    continue
+                else:
+                    print("=== Updated Post ===")
+                    print()
+
+                    print(f"ID: {published_post["id"]}")
+                    print(f"Title: {published_post["title"]}")
+                    print(f"Body: {published_post["body"]}")
+                    print(f"Author: {published_post["author"]}")
+                    print(f"Likes: {published_post["stats"]["likes"]}")
+                    print(f"Comments: {published_post["stats"]["comments"]}")
+                    print(f"Published: {published_post["published"]}")
+                    print()
         
         elif user_selection == "7":
             print()

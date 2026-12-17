@@ -75,19 +75,65 @@ def update_post(
         title: str,
         body: str
 ) -> Post | None:
-    # Edit posts
-    print()
+    # Retrieve existing post
+    post = get_post_by_id(posts, post_id)
+
+    if post is None:
+        return None
+    
+    # Clean inputs
+    title = title.strip()
+    body = body.strip()
+
+    # Validate inputs
+    if not validate_title(title):
+        return None
+
+    if not validate_body(body):
+        return None
+
+    # Generate timestamp
+    timestamp = datetime.now(timezone.utc).isoformat()
+
+    # Update Post Dictionary
+    post.update({
+        "title": title,
+        "body": body,
+        "updated_at": timestamp,
+    })
+        
+    return post
 
 def delete_post(
         posts: list[Post],
         post_id: int
 ) -> bool:
     # Delete Post
-    print()
+    deleted_post = get_post_by_id(posts, post_id)
+
+    if deleted_post is None:
+        return False
+
+    posts.remove(deleted_post)
+
+    return True
 
 def toggle_published(
         posts: list[Post],
         post_id: int
 ) -> Post | None:
     # Change published status
-    print()
+    post = get_post_by_id(posts, post_id)
+
+    if post is None:
+        return None
+
+    # Generate timestamp
+    timestamp = datetime.now(timezone.utc).isoformat()
+
+    post.update({
+        "published": not post["published"],
+        "updated_at": timestamp,
+    })
+
+    return post
