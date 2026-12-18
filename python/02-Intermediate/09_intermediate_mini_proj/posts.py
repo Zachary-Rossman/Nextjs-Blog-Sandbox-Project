@@ -62,7 +62,6 @@ def get_post_by_id(
         posts: list[Post],
         post_id: int
 ) -> Post | None:
-    # Retrieve post by ID
     for post in posts:
         if post["id"] == post_id:
             return post

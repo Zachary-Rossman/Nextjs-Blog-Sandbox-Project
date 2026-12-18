@@ -1,0 +1,28 @@
+[
+    {
+        "id": 2,
+        "title": "Second Post",
+        "body": "This is my 2nd post.",
+        "author": "newuser123",
+        "stats": {
+            "likes": 15,
+            "comments": 20
+        },
+        "published": true,
+        "created_at": "2026-12-18T00:41:26.103780+00:00",
+        "updated_at": "2026-12-18T01:14:44.114958+00:00"
+    },
+    {
+        "id": 3,
+        "title": "3rd Post",
+        "body": "This is my third post.",
+        "author": "nuguy1234",
+        "stats": {
+            "likes": 2,
+            "comments": 8
+        },
+        "published": false,
+        "created_at": "2026-12-18T00:41:47.337244+00:00",
+        "updated_at": "2026-12-18T00:41:47.337244+00:00"
+    }
+]

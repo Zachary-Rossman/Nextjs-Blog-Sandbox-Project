@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from posts import (
     create_post, 
     delete_post,
@@ -8,14 +10,24 @@ from posts import (
     update_post,
 )
 from schemas import Post
+from stats import calculate_blog_stats
+from storage import (
+    load_posts,
+    save_posts,
+)
+
+FILE_PATH = Path(__file__).resolve().parent / "posts.json"
 
 if __name__ == "__main__":
-
     print("=== Persistent Blog Management System ===")
     print("Version 2.0.0")
     print()
 
-    posts: list[Post] = []
+    try:
+        posts: list[Post] = load_posts(FILE_PATH)
+    except json.JSONDecodeError:
+        print("The JSON file contains invalid data.")
+        raise SystemExit(1)
 
     while True:
         print("1. Create Post")
@@ -46,15 +58,21 @@ if __name__ == "__main__":
             if new_post is None:
                 print("Post creation failed. Please check your inputs.")
                 print()
+                continue
             else:
                 posts.append(new_post)
 
+                # Use created post to save to json
+                save_posts(FILE_PATH, posts)
+
                 print("Post successfully created!")
                 print()
+                
+                new_post = posts[-1]
 
                 print("=== New Post ===")
                 print()
-                                    
+                                            
                 print(f"ID: {new_post["id"]}")
                 print(f"Title: {new_post["title"]}")
                 print(f"Body: {new_post["body"]}")
@@ -75,9 +93,6 @@ if __name__ == "__main__":
                 print()
             else:
                 for post in all_posts:
-                    print("=== Post Details ===")
-                    print()
-                    
                     print(f"ID: {post["id"]}")
                     print(f"Title: {post["title"]}")
                     print(f"Body: {post["body"]}")
@@ -178,18 +193,20 @@ if __name__ == "__main__":
                     print("Post update failed. Please check your inputs.")
                     print()
                     continue
+                else:
+                    save_posts(FILE_PATH, posts)
 
-                print("=== Updated Post ===")
-                print()
+                    print("=== Updated Post ===")
+                    print()
 
-                print(f"ID: {updated_post["id"]}")
-                print(f"Title: {updated_post["title"]}")
-                print(f"Body: {updated_post["body"]}")
-                print(f"Author: {updated_post["author"]}")
-                print(f"Likes: {updated_post["stats"]["likes"]}")
-                print(f"Comments: {updated_post["stats"]["comments"]}")
-                print(f"Published: {updated_post["published"]}")
-                print()
+                    print(f"ID: {updated_post["id"]}")
+                    print(f"Title: {updated_post["title"]}")
+                    print(f"Body: {updated_post["body"]}")
+                    print(f"Author: {updated_post["author"]}")
+                    print(f"Likes: {updated_post["stats"]["likes"]}")
+                    print(f"Comments: {updated_post["stats"]["comments"]}")
+                    print(f"Published: {updated_post["published"]}")
+                    print()
         
         elif user_selection == "5":
             try:
@@ -213,6 +230,7 @@ if __name__ == "__main__":
                     deleted = delete_post(posts, post_id)
 
                     if deleted:
+                        save_posts(FILE_PATH, posts)
                         print("Post deleted successfully")
                         print()
                     else:
@@ -241,6 +259,8 @@ if __name__ == "__main__":
                     print()
                     continue
                 else:
+                    save_posts(FILE_PATH, posts)
+                    
                     print("=== Updated Post ===")
                     print()
 
@@ -254,6 +274,17 @@ if __name__ == "__main__":
                     print()
         
         elif user_selection == "7":
+            blog_stats = calculate_blog_stats(posts)
+
+            print("=== Blog Statistics ===")
+            print()
+
+            print(f"Total Posts: {blog_stats["total_posts"]}")
+            print(f"Published Posts: {blog_stats["published_posts"]}")
+            print(f"Unpublished Posts: {blog_stats["unpublished_posts"]}")
+            print(f"Total Likes: {blog_stats["total_likes"]}")
+            print(f"Total Comments: {blog_stats["total_comments"]}")
+            print(f"Total Interactions: {blog_stats["total_interactions"]}")
             print()
         
         elif user_selection == "8":
