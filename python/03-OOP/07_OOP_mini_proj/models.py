@@ -54,7 +54,7 @@ class PostStats:
 
     def __str__(self) -> str:
         like_label = "like" if self.likes == 1 else "likes"
-        comment_label = "comment" if self.comments ==1 else "comments"
+        comment_label = "comment" if self.comments == 1 else "comments"
 
         return f"{self.likes} {like_label}, {self.comments} {comment_label}"
 
@@ -131,3 +131,95 @@ class Post:
     def preview(self) -> str:
         # Return title and author's username
         return f"{self.title} by {self.author.username}"
+
+class TextPost(Post):
+    def __init__(
+            self,
+            post_id: int,
+            title: str,
+            author: Author,
+            body: str
+    ):
+        # Initialize inherited attributes
+        super().__init__(post_id, title, author)
+        
+        # Assign body
+        self.body = body
+
+    @property
+    def body(self) -> str:
+        # Return non public body
+        return self._body
+    
+    @body.setter
+    def body(self, value: str) -> None:
+        # Clean supplied body
+        value = value.strip()
+    
+        # Validate cleaned body
+        validation = self.validate_body(value)
+    
+        # Raise ValueError if invalid
+        if not validation:
+            raise ValueError("Body must be at least 10 characters long.")
+            
+        # Assign validated body to self._body
+        self._body = value
+
+    @staticmethod
+    def validate_body(body: str) -> bool:
+        return len(body.strip()) >= 10
+
+    def preview(self) -> str:
+        # Return the post title and body
+        return f"{self.title} - {self.body}"
+
+class LinkPost(Post):
+    def __init__(
+            self,
+            post_id: int,
+            title: str,
+            author: Author,
+            url: str
+    ):
+        # Initialize inherited attributes
+        super().__init__(post_id, title, author)
+
+        # Assign URL
+        self.url = url
+
+    @property
+    def url(self) -> str:
+        # Return non public url
+        return self._url
+
+    @url.setter
+    def url(self, value: str) -> None:
+        # Clean supplied url
+        value = value.strip()
+
+        # Validate cleaned url
+        validation = self.validate_url(value)
+
+        # Raise error if validation fails
+        if not validation:
+            raise ValueError("URL must start with 'http://' or 'https://'.")
+
+        # Assign validated url to self._url
+        self._url = value
+
+    @staticmethod
+    def validate_url(url: str) -> bool:
+        cleaned = url.strip()
+        prefixes = ("https://", "http://")
+
+        for prefix in prefixes:
+            # Check whether the URL starts with this prefix
+            if cleaned.startswith(prefix) and len(cleaned) > len(prefix):
+                return True
+
+        return False
+            
+    def preview(self) -> str:
+        # Return title and url
+        return f"{self.title} - {self.url}"

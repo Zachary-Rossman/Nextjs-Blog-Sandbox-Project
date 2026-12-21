@@ -1,37 +1,102 @@
-from models import Author, Post
+from models import Author, TextPost, LinkPost
+from blog import Blog
 
 if __name__ == "__main__":
+    blog = Blog()
+
     author = Author("Developer123", "Zach Rossman")
 
-    post1 = Post(1, "Learning Python", author)
-    post2 = Post(2, "Learning PostgreSQL", author)
+    blog.add_author(author)
+
+    post1 = TextPost(
+        blog.generate_post_id(),
+        "Learning Python",
+        author,
+        "Understanding object-oriented programming."
+    )
+
+    blog.add_post(post1)
+
+    post2 = LinkPost(
+        blog.generate_post_id(),
+        "Python Documentation",
+        author,
+        "https://docs.python.org"
+    )
+
+    blog.add_post(post2)
 
     post1.publish()
+
+    print("=== All Posts ===")
+    print()
+
+    for post in blog.get_all_posts():
+        print(post.post_id)
+        print(post.preview())
+        print()
+
+    print("=== Published Posts ===")
+    print()
+
+    for post in blog.get_published_posts():
+        print(post.preview())
+
+    print()
+
+    print("=== Individual Post ===")
+    print()
+
+    print(blog.get_post_by_id(2))
+    print()
+
+    for post in blog.get_all_posts():
+        print(post.preview())
+
 
     post1.stats.add_like()
     post1.stats.add_like()
     post1.stats.add_comment()
 
-    print("=== Post Details ===")
+    post2.stats.add_like()
+    post2.stats.add_comment()
+    post2.stats.add_comment()
+
+    print("=== Blog Summary ===")
     print()
 
-    print(post1)
-    print(repr(post1))
-    print(post1.preview())
-    print(post1.published)
-    print(post1.stats)
-    print(post1.stats.calculate_interactions())
+    print(blog)
+    print(len(blog))
     print()
 
-    print("=== Object Comparisons ===")
+    statistics = blog.calculate_statistics()
+
+    print("=== Blog Statistics ===")
     print()
 
-    print(post1.author is author)
-    print(post2.author is author)
-    print(isinstance(post1.author, Author))
+    for key, value in statistics.items():
+        print(f"{key}: {value}")
+
     print()
 
-    author.display_name = "Zachary Rossman"
+    print("=== Post Deletion ===")
+    print()
+    
+    print(blog.delete_post(2))
+    print(blog.delete_post(2))
+    
+    print()
+    
+    print("=== Remaining Posts ===")
+    print()
 
-    print(post1.author.display_name)
-    print(post2.author.display_name)
+    print("=== Statistics After Deletion ===")
+    print()
+
+    statistics = blog.calculate_statistics()
+
+    for key, value in statistics.items():
+        print(f"{key}: {value}")
+
+    print()
+    
